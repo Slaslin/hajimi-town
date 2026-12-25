@@ -11,8 +11,8 @@ html,body{height:100%;overflow:hidden;background:#87ceeb;font-family:"PingFang S
 #task{margin:10px auto 0;max-width:88vw;background:linear-gradient(90deg,rgba(255,183,71,.94),rgba(255,138,101,.94));color:#fff;font-weight:800;text-align:center;padding:9px 18px;border-radius:999px;font-size:15px;box-shadow:0 6px 20px rgba(180,90,0,.35);pointer-events:none}
 #title{position:fixed;top:64px;left:0;right:0;text-align:center;color:#fff;font-size:13px;font-weight:700;text-shadow:0 2px 8px rgba(0,90,140,.55);z-index:9;pointer-events:none}
 .iconbtn{pointer-events:auto;background:rgba(255,255,255,.9);border:none;border-radius:50%;width:46px;height:46px;font-size:21px;box-shadow:0 4px 14px rgba(90,60,0,.22);margin-left:8px}
-#joy{position:fixed;left:22px;bottom:30px;width:124px;height:124px;border-radius:50%;background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.65);z-index:10;backdrop-filter:blur(3px)}
-#stick{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 4px 14px rgba(0,0,0,.25);font-size:24px;display:flex;align-items:center;justify-content:center}
+#joy{position:fixed;left:22px;bottom:30px;width:132px;height:132px;pointer-events:none;transition:opacity .2s;border-radius:50%;background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.65);z-index:10;backdrop-filter:blur(3px)}
+#stick{position:absolute;left:41px;top:41px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 4px 14px rgba(0,0,0,.25);font-size:24px;display:flex;align-items:center;justify-content:center}
 #btns{position:fixed;right:20px;bottom:30px;z-index:10;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
 #act{width:92px;height:92px;border-radius:50%;border:3px solid #fff;background:linear-gradient(160deg,#ffb347,#ff7b54);color:#fff;font-size:17px;font-weight:900;box-shadow:0 8px 24px rgba(200,90,0,.45);line-height:1.25}
 #act:active{transform:scale(.94)}
@@ -38,7 +38,7 @@ html,body{height:100%;overflow:hidden;background:#87ceeb;font-family:"PingFang S
 <div id="top"><div><span class="pill">🪙 <span id="coins">20</span></span><span class="pill">🐟 <span id="snacks">3</span></span></div>
 <div><button class="iconbtn" id="bookBtn" title="图鉴">📖</button><button class="iconbtn" id="shopBtn" title="帽子店">🎩</button></div></div>
 <div id="task">📌 任务：去找一只猫聊聊天</div>
-<div id="title">🐱 哈基米小镇 · 摇杆走路，靠近东西点互动</div>
+<div id="title">🐱 哈基米小镇 · 左手摇杆走路 · 右手拖动转镜头</div>
 <div id="hint"></div><div id="bubble"></div>
 <div id="card"><div class="e" id="cardE">🐟</div><div class="n" id="cardN">小鱼</div><div class="m" id="cardM"></div></div>
 <div id="joy"><div id="stick">🐾</div></div>
@@ -125,13 +125,14 @@ function lamp(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
  const bulb=mesh(new THREE.SphereGeometry(.34,16,12),new THREE.MeshStandardMaterial({color:0xfff3c4,emissive:0xffca66,emissiveIntensity:1.15,roughness:.3}),0,3.35,0,g);
  mesh(new THREE.ConeGeometry(.55,.45,12),M(0xe85d4f,.7),0,3.78,0,g);colliders.push({x,z,r:.45})}
 [[5,5],[-5,5],[5,-5],[-5,-5],[13,9],[-13,9]].forEach(([x,z])=>lamp(x,z));
+const grass=[];
 for(let i=0;i<130;i++){const a=R(0,Math.PI*2),r=R(7.5,34),x=Math.cos(a)*r,z=Math.sin(a)*r;
  if(Math.hypot(x-POND.x,z-POND.z)<POND_R+1.6)continue;
  mesh(new THREE.CylinderGeometry(.025,.025,.34,5),M(0x388e3c),x,.17,z).castShadow=false;
  mesh(new THREE.SphereGeometry(.13,8,7),M([0xff6b9d,0xffd166,0xffffff,0xc084fc,0xff8a65][i%5],.6),x,.4,z).castShadow=false}
 for(let i=0;i<90;i++){const a=R(0,Math.PI*2),r=R(7,35),x=Math.cos(a)*r,z=Math.sin(a)*r;
  if(Math.hypot(x-POND.x,z-POND.z)<POND_R+1.2)continue;
- const g=mesh(new THREE.ConeGeometry(.16,R(.45,.8),6),M(i%2?0x5cb85c:0x74c96e,.95),x,.28,z);g.castShadow=false}
+ const g=mesh(new THREE.ConeGeometry(.16,R(.45,.8),6),M(i%2?0x5cb85c:0x74c96e,.95),x,.28,z);g.castShadow=false;grass.push(g)}
 function fenceRun(x1,z1,x2,z2){const n=Math.floor(Math.hypot(x2-x1,z2-z1)/1.15);
  for(let i=0;i<=n;i++){const x=x1+(x2-x1)*i/n,z=z1+(z2-z1)*i/n;
   mesh(new THREE.BoxGeometry(.16,1.05,.16),M(0xd9a066,.85),x,.52,z);
@@ -159,15 +160,29 @@ function makeCat(bodyC,bellyC,stripeC,opts={}){
  mesh(new THREE.SphereGeometry(.085,10,8),M(0xff7b9c,.45),0,-.07,.68,head).scale.set(1.25,.75,.6); // nose
  // mouth
  const mouth=mesh(new THREE.TorusGeometry(.11,.022,8,16,Math.PI),M(0x8a4b3a,.6),0,-.2,.66,head);mouth.rotation.z=Math.PI;mouth.rotation.x=.25;
+ // open mouth (hiss): dark cavity + fangs + tongue
+ const openMouth=new THREE.Group();openMouth.position.set(0,-.26,.6);openMouth.visible=false;head.add(openMouth);
+ const cavity=mesh(new THREE.SphereGeometry(.17,16,12),M(0x7f1d2d,.55),0,0,0,openMouth);cavity.scale.set(1.05,.92,.55);
+ const tongue=mesh(new THREE.SphereGeometry(.1,12,9),M(0xff8fab,.5),0,-.07,.07,openMouth);tongue.scale.set(1,.5,.7);
+ [-1,1].forEach(sd=>{const fang=mesh(new THREE.ConeGeometry(.045,.17,8),M(0xffffff,.35),sd*.1,.1,.1,openMouth);fang.rotation.x=Math.PI;
+   const fang2=mesh(new THREE.ConeGeometry(.035,.12,8),M(0xffffff,.35),sd*.13,-.12,.09,openMouth)});
+ const eyes=[],brows=[],ears=[],blushes=[],highlights=[];
  [-1,1].forEach(s=>{
-  const eye=mesh(new THREE.SphereGeometry(.135,16,12),new THREE.MeshStandardMaterial({color:0x2b2118,roughness:.18}),s*.24,.1,.47,head);
-  eye.scale.set(.88,1.18,.55);
-  mesh(new THREE.SphereGeometry(.045,8,7),new THREE.MeshBasicMaterial({color:0xffffff}),s*.2,.19,.56,head).castShadow=false;
-  mesh(new THREE.SphereGeometry(.022,8,7),new THREE.MeshBasicMaterial({color:0xffffff}),s*.29,.03,.57,head).castShadow=false;
-  const blush=mesh(new THREE.SphereGeometry(.11,10,8),M(0xffb3c1,.9),s*.42,-.16,.4,head);blush.scale.set(1,.55,.35);
-  if(dog){const ear=mesh(new THREE.SphereGeometry(.3,14,10),M(stripeC,.9),s*.52,.08,.02,head);ear.scale.set(.42,1.25,.72);ear.rotation.z=s*.28}
-  else{const ear=mesh(new THREE.ConeGeometry(.24,.52,4),M(bodyC,.85),s*.34,.52,-.02,head);ear.rotation.z=-s*.22;ear.rotation.y=Math.PI/4;ear.scale.z=.62;
-       const inner=mesh(new THREE.ConeGeometry(.13,.32,4),M(0xffb3c1,.8),s*.33,.5,.1,head);inner.rotation.z=-s*.22;inner.rotation.y=Math.PI/4;inner.scale.z=.4}
+  const iris=mesh(new THREE.SphereGeometry(.155,18,14),new THREE.MeshStandardMaterial({color:dog?0x6b4423:0x2e7d5b,roughness:.22}),s*.24,.1,.45,head);
+  iris.scale.set(.9,1.2,.5);eyes.push(iris);
+  const eye=mesh(new THREE.SphereGeometry(.105,16,12),new THREE.MeshStandardMaterial({color:0x1d150e,roughness:.12}),s*.24,.1,.52,head);
+  eye.scale.set(.82,1.25,.5);eyes.push(eye);
+  const hl=mesh(new THREE.SphereGeometry(.05,8,7),new THREE.MeshBasicMaterial({color:0xffffff}),s*.2,.2,.6,head);hl.castShadow=false;highlights.push(hl);
+  const hl2=mesh(new THREE.SphereGeometry(.024,8,7),new THREE.MeshBasicMaterial({color:0xffffff}),s*.3,.02,.61,head);hl2.castShadow=false;highlights.push(hl2);
+  const brow=mesh(new THREE.BoxGeometry(.3,.065,.06),M(stripeC,.8),s*.24,.34,.5,head);
+  brow.rotation.z=s*.18;brow.visible=false;brows.push(brow);
+  const blush=mesh(new THREE.SphereGeometry(.12,10,8),new THREE.MeshStandardMaterial({color:0xff9eb5,roughness:.9,transparent:true,opacity:.75}),s*.43,-.16,.4,head);blush.scale.set(1.05,.55,.35);blushes.push(blush);
+  const cheek=mesh(new THREE.ConeGeometry(.16,.34,7),M(bellyC,.92),s*.5,-.22,.22,head);cheek.rotation.z=s*1.9;cheek.scale.z=.55;
+  if(dog){const ear=mesh(new THREE.SphereGeometry(.3,14,10),M(stripeC,.9),s*.52,.08,.02,head);ear.scale.set(.42,1.25,.72);ear.rotation.z=s*.28;ears.push(ear)}
+  else{const earG=new THREE.Group();earG.position.set(s*.34,.42,-.02);head.add(earG);ears.push(earG);
+       const ear=mesh(new THREE.ConeGeometry(.25,.56,6),M(bodyC,.85),0,.14,0,earG);ear.rotation.z=-s*.2;ear.scale.z=.6;
+       const inner=mesh(new THREE.ConeGeometry(.14,.36,6),M(0xffb3c1,.8),0,.1,.09,earG);inner.rotation.z=-s*.2;inner.scale.z=.38;
+       const tuft=mesh(new THREE.ConeGeometry(.06,.2,5),M(bellyC,.9),-s*.05,.48,0,earG);tuft.rotation.z=-s*.35}
   // whiskers
   if(!dog)for(let i=0;i<3;i++){const w=mesh(new THREE.CylinderGeometry(.008,.008,.52,4),M(0xffffff,.5),s*.48,-.1+i*.07,.55,head);
     w.rotation.z=Math.PI/2+(i-1)*.16;w.rotation.y=s*.35;w.castShadow=false}
@@ -190,13 +205,36 @@ function makeCat(bodyC,bellyC,stripeC,opts={}){
   if(i===1&&!dog)mesh(new THREE.TorusGeometry(.11,.035,8,14),M(stripeC,.85),0,.2,0,seg).rotation.x=Math.PI/2;
   tailSegs.push(seg);parent=seg}
  tail.rotation.x=dog?-.5:-.95;
+ const chest=mesh(new THREE.ConeGeometry(.34,.62,9),M(bellyC,.92),0,.78,.58,g);chest.rotation.x=Math.PI;chest.scale.z=.55;
+ const blob=new THREE.Mesh(new THREE.CircleGeometry(.85,24),new THREE.MeshBasicMaterial({color:0x1d4d1f,transparent:true,opacity:.22,depthWrite:false}));
+ blob.rotation.x=-Math.PI/2;blob.position.y=.035;blob.scale.set(1,1.35,1);g.add(blob);
  // collar + bell
  const collar=mesh(new THREE.TorusGeometry(.42,.07,10,22),M(opts.collar||0xff6b9d,.55),0,1.02,.55,g);collar.rotation.x=Math.PI/2-.35;
  mesh(new THREE.SphereGeometry(.11,12,10),new THREE.MeshStandardMaterial({color:0xffd166,roughness:.25,metalness:.55}),0,.72,.88,g);
  scene.add(g);
- return {g,head,legs,tail,tailSegs,body,phase:R(0,6),heading:0,speed:0};
+ return {g,head,legs,tail,tailSegs,body,eyes,brows,ears,blushes,mouth,openMouth,expr:'normal',exprT:0,phase:R(0,6),heading:0,speed:0};
 }
+function setExpr(c,name,dur=0){c.expr=name;c.exprT=dur}
+function applyExpr(c,dt,t,sitting){
+ if(c.exprT>0){c.exprT-=dt;if(c.exprT<=0)c.expr='normal'}
+ const e=sitting&&c.expr==='normal'?'sleep':c.expr;
+ const blink=(t*.55+c.phase)%3.7<.09?.1:1;
+ let eyeY=blink,eyeX=1,brow=false,open=false,earBack=0,blushO=.75,mouthScale=1;
+ if(e==='hiss'){eyeY=.42;eyeX=1.12;brow=true;open=true;earBack=-.95;blushO=.35}
+ else if(e==='happy'){eyeY=.22;blushO=1;mouthScale=1.45}
+ else if(e==='surprised'||e==='scared'){eyeY=1.45;eyeX=1.25;earBack=e==='scared'?-.8:.25;blushO=.4}
+ else if(e==='sleep'){eyeY=.07}
+ c.eyes.forEach((eye,i)=>{const base=i%2?1.25:1.2;eye.scale.y=base*eyeY;eye.scale.x=(i%2?.82:.9)*eyeX});
+ c.brows.forEach((b,i)=>{b.visible=brow;b.rotation.z=(i?1:-1)*-.62;b.position.y=.3});
+ c.openMouth.visible=open;c.mouth.visible=!open;c.mouth.scale.setScalar(mouthScale);
+ c.ears.forEach(ear=>{ear.rotation.x+=(earBack-ear.rotation.x)*Math.min(1,dt*14)});
+ c.blushes.forEach(b=>b.material.opacity=blushO);
+ const puff=e==='hiss'?1.14:1;
+ c.body.scale.set(.92*puff,.82*(e==='hiss'?1.12:1),1.22);
+ c.tail.scale.setScalar(e==='hiss'?1.45:1);
+ return e}
 function animateCat(c,dt,t,moving,sitting=false){
+ const expr=applyExpr(c,dt,t,sitting);
  c.phase+=dt*(moving?11:2.2);
  const sw=moving?Math.sin(c.phase)*.62:0;
  c.legs[0].rotation.x=sw;c.legs[3].rotation.x=sw;c.legs[1].rotation.x=-sw;c.legs[2].rotation.x=-sw;
@@ -206,9 +244,8 @@ function animateCat(c,dt,t,moving,sitting=false){
  c.head.rotation.z=moving?Math.sin(c.phase)*.045:Math.sin(t*1.4+c.phase)*.05;
  c.head.rotation.x=sitting?-.08:0;
  c.tailSegs.forEach((s,i)=>{s.rotation.z=Math.sin(t*2.6+c.phase-i*.7)*.28;s.rotation.x=(i? .12:.0)+Math.sin(t*1.8-i)*.05});
- // blink
- const blink=(t*.55+c.phase)%3.7<.09?.12:1;
- c.head.children.forEach(ch=>{if(ch.geometry&&ch.geometry.type==='SphereGeometry'&&Math.abs(ch.position.x)>.2&&ch.position.y>.05&&ch.position.z>.4)ch.scale.y=1.18*blink});
+ if(expr==='hiss'){c.head.rotation.x=-.16;c.head.position.z=.78;c.body.position.y+=.09}
+ else c.head.position.z=.68;
 }
 const player=makeCat(0xf59e42,0xfff4e0,0xd97706,{collar:0x38b2ac});
 player.g.position.set(0,0,9);player.heading=Math.PI;
@@ -297,16 +334,31 @@ let cardT=null;
 function card(e,n,m){$('cardE').textContent=e;$('cardN').textContent=n;$('cardM').textContent=m;
  $('card').classList.add('show');clearTimeout(cardT);cardT=setTimeout(()=>$('card').classList.remove('show'),2400)}
 function advance(q){if(quest===q){quest++;upd();sDing();bubble('✅ 任务完成！'+QUESTS[quest],3200)}}
-// ---------- joystick ----------
-const joy={x:0,y:0,id:null};const joyEl=$('joy'),stick=$('stick');
-function joyMove(e){const r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
- let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy),max=42;
+// ---------- input: left floating joystick / right camera drag ----------
+const joy={x:0,y:0,id:null,cx:0,cy:0};const joyEl=$('joy'),stick=$('stick');
+const camDrag={id:null,lx:0,ly:0};let camPitch=.52;
+function joyShow(cx,cy){joy.cx=cx;joy.cy=cy;joyEl.style.left=(cx-66)+'px';joyEl.style.top=(cy-66)+'px';joyEl.style.bottom='auto';joyEl.style.opacity='1'}
+function joyMove(e){let dx=e.clientX-joy.cx,dy=e.clientY-joy.cy;const d=Math.hypot(dx,dy),max=46;
  if(d>max){dx*=max/d;dy*=max/d}joy.x=dx/max;joy.y=dy/max;
- stick.style.left=(37+dx)+'px';stick.style.top=(37+dy)+'px'}
-joyEl.addEventListener('pointerdown',e=>{joy.id=e.pointerId;joyEl.setPointerCapture(e.pointerId);joyMove(e);sitting=false});
-joyEl.addEventListener('pointermove',e=>{if(e.pointerId===joy.id)joyMove(e)});
-const joyEnd=e=>{if(e.pointerId!==joy.id)return;joy.id=null;joy.x=joy.y=0;stick.style.left='37px';stick.style.top='37px'};
-joyEl.addEventListener('pointerup',joyEnd);joyEl.addEventListener('pointercancel',joyEnd);
+ stick.style.left=(41+dx)+'px';stick.style.top=(41+dy)+'px'}
+function joyReset(){joy.id=null;joy.x=joy.y=0;stick.style.left='41px';stick.style.top='41px';
+ joyEl.style.left='22px';joyEl.style.top='auto';joyEl.style.bottom='30px';joyEl.style.opacity='.75'}
+joyEl.style.opacity='.75';
+addEventListener('pointerdown',e=>{
+ if(e.target.closest('button')||e.target.closest('#panel'))return;
+ if(e.clientX<innerWidth*.45&&joy.id===null){joy.id=e.pointerId;
+   joyShow(Math.max(70,Math.min(e.clientX,innerWidth*.45-10)),Math.max(120,Math.min(e.clientY,innerHeight-80)));
+   joyMove(e);sitting=false}
+ else if(e.clientX>=innerWidth*.45&&camDrag.id===null){camDrag.id=e.pointerId;camDrag.lx=e.clientX;camDrag.ly=e.clientY}
+});
+addEventListener('pointermove',e=>{
+ if(e.pointerId===joy.id)joyMove(e);
+ else if(e.pointerId===camDrag.id){const dx=e.clientX-camDrag.lx,dy=e.clientY-camDrag.ly;
+   camDrag.lx=e.clientX;camDrag.ly=e.clientY;
+   camYaw-=dx*.0052;camPitch=Math.max(.22,Math.min(1.05,camPitch+dy*.004))}
+});
+const ptrEnd=e=>{if(e.pointerId===joy.id)joyReset();if(e.pointerId===camDrag.id)camDrag.id=null};
+addEventListener('pointerup',ptrEnd);addEventListener('pointercancel',ptrEnd);
 // keyboard fallback
 const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
@@ -326,7 +378,7 @@ function startFishing(){const p=player.g.position,dir=new THREE.Vector3(POND.x-p
 function endFishing(msg){fishState=null;bobber.position.y=-5;rod.visible=false;$('act').innerHTML='💬<br>互动';if(msg)bubble(msg)}
 function catchFish(){const roll=Math.random();let idx=roll<.34?0:roll<.55?1:roll<.68?2:roll<.79?3:roll<.87?4:roll<.93?5:roll<.985?6:7;
  const [e,n,v]=FISH[idx];caught[n]=(caught[n]||0)+1;coins+=v;snacks+=idx>=6?2:1;upd();
- card(e,n,`卖出 +${v}🪙 · 图鉴 ${Object.keys(caught).length}/8`);sMeow();setTimeout(sDing,180);vib([40,40,70]);
+ card(e,n,`卖出 +${v}🪙 · 图鉴 ${Object.keys(caught).length}/8`);setExpr(player,'happy',1.6);sMeow();setTimeout(sDing,180);vib([40,40,70]);
  endFishing(idx>=6?'🌟 稀有鱼！全镇猫都羡慕了':'🐱 上鱼啦！');
  if(quest===1)advance(1)}
 // ---------- interaction ----------
@@ -350,18 +402,27 @@ $('act').addEventListener('click',()=>{ac();
   if(pl.stage===0){pl.stage=1;pl.sprout.visible=true;pl.sprout.scale.setScalar(.35);pl.crop.visible=false;sPop();bubble('🌱 播种啦，再点一次浇水')}
   else if(pl.stage===1){pl.stage=2;pl.timer=7;sPop();tone(700,350,.3,'sine',.09);bubble('💧 浇好水，7秒后成熟')}
   else if(pl.stage===2){bubble(`⏳ 还在长，约 ${Math.ceil(pl.timer)} 秒`)}
-  else{pl.stage=0;pl.sprout.visible=false;coins+=18;farmed++;upd();card('🥕','胡萝卜收获','卖出 +18🪙');sDing();vib(50);
+  else{pl.stage=0;pl.sprout.visible=false;coins+=18;farmed++;setExpr(player,'happy',1.4);upd();card('🥕','胡萝卜收获','卖出 +18🪙');sDing();vib(50);
    if(quest===2)advance(2)}
   refreshAct();return}
  const npc=n.n;npc.c.heading=Math.atan2(player.g.position.x-npc.c.g.position.x,player.g.position.z-npc.c.g.position.z);
- npc.state='talk';npc.wait=2.6;sMeow();vib(30);
+ npc.state='talk';npc.wait=2.6;setExpr(npc.c,'happy',2.2);sMeow();vib(30);
  bubble(`${npc.dog?'🐶':'🐱'} ${npc.name}：「${npc.lines[Math.floor(Math.random()*npc.lines.length)]}」`,3000);
  if(Math.random()<.45){snacks++;upd();setTimeout(()=>bubble('🎁 '+npc.name+' 送你 1 条小鱼干！',2000),3050)}
  talked++;if(quest===0)advance(0)});
+function angerSprite(){const cv=document.createElement('canvas');cv.width=cv.height=128;
+ const ctx=cv.getContext('2d');ctx.font='96px serif';ctx.textAlign='center';ctx.fillText('💢',64,100);
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthTest:false}));
+ sp.scale.setScalar(1.15);sp.position.copy(player.g.position);sp.position.y=2.75;scene.add(sp);
+ const ring=mesh(new THREE.TorusGeometry(.7,.05,8,28),new THREE.MeshBasicMaterial({color:0xff6b4a,transparent:true,opacity:.85}),
+   player.g.position.x,1.35,player.g.position.z);ring.rotation.x=Math.PI/2;ring.castShadow=false;
+ let life=0;const iv=setInterval(()=>{life+=.05;sp.position.y+=.035;sp.material.opacity=1-life/.85;
+   const sc=1+life*3.2;ring.scale.set(sc,sc,1);ring.material.opacity=.85*(1-life/.85);
+   if(life>=.85){clearInterval(iv);scene.remove(sp);scene.remove(ring)}},50)}
 $('hissBtn').addEventListener('click',()=>{ac();sHiss();vib(60);sitting=false;
- player.head.rotation.x=-.18;setTimeout(()=>player.head.rotation.x=0,450);
+ setExpr(player,'hiss',.85);angerSprite();
  bubble('😾 哈——！（气势拉满）',1600);
- npcs.forEach(n=>{if(n.c.g.position.distanceTo(player.g.position)<5){n.state='flee';n.wait=1.4;
+ npcs.forEach(n=>{if(n.c.g.position.distanceTo(player.g.position)<5){n.state='flee';n.wait=1.4;setExpr(n.c,'scared',1.2);
    n.heading=Math.atan2(n.c.g.position.x-player.g.position.x,n.c.g.position.z-player.g.position.z)}})});
 $('sitBtn').addEventListener('click',()=>{sitting=!sitting;sMeow();bubble(sitting?'🧘 坐下晒太阳…':'🐾 出发！',1500)});
 // ---------- panels ----------
@@ -384,7 +445,7 @@ function shop(){const rows=HATS.map(([k,n,v])=>`<div class="row"><span>${n}</spa
  document.querySelectorAll('[data-hat]').forEach(b=>b.onclick=()=>{const k=b.dataset.hat;
   if(k&&!owned.has(k)){const v=HATS.find(h=>h[0]===k)[2];if(coins<v)return;coins-=v;owned.add(k);
     if(quest===3)advance(3)}
-  setHat(k);upd();sDing();vib(40);shop();
+  setHat(k);if(k)setExpr(player,'happy',1.4);upd();sDing();vib(40);shop();
   bubble(k?'✨ 新帽子！全镇最靓的猫':'🐱 摘下啦',1800)})}
 $('shopBtn').addEventListener('click',shop);
 // ---------- movement / collision ----------
@@ -404,7 +465,9 @@ function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.
  if(keys['w']||keys['arrowup'])iy-=1;if(keys['s']||keys['arrowdown'])iy+=1;
  const mag=Math.hypot(ix,iy);let moving=false;
  if(mag>.14&&!fishState){sitting=false;moving=true;
-  const targetYaw=Math.atan2(ix,-iy)+camYaw+Math.PI;
+  const fx=Math.sin(camYaw),fz=Math.cos(camYaw),rx=-Math.cos(camYaw),rz=Math.sin(camYaw);
+  const mx=fx*(-iy)+rx*ix,mz=fz*(-iy)+rz*ix;
+  const targetYaw=Math.atan2(mx,mz);
   let diff=((targetYaw-player.heading+Math.PI*3)%(Math.PI*2))-Math.PI;
   player.heading+=diff*Math.min(1,dt*10);
   const sp=6.2*Math.min(1,mag);
@@ -413,12 +476,15 @@ function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.
   collide(player.g.position)}
  player.g.rotation.y=player.heading;
  animateCat(player,dt,t,moving,sitting);
- // camera follow
- if(moving){let diff=((player.heading-camYaw+Math.PI*3)%(Math.PI*2))-Math.PI;camYaw+=diff*Math.min(1,dt*2.2)}
+ // camera: smooth follow behind, only right-drag rotates (no auto-rotate while walking)
  const pp=player.g.position;
- const desired=new THREE.Vector3(pp.x-Math.sin(camYaw)*10.5,6.4,pp.z-Math.cos(camYaw)*10.5);
- camPos.lerp(desired,Math.min(1,dt*4));camera.position.copy(camPos);
- camera.lookAt(pp.x+Math.sin(camYaw)*2.5,1.5,pp.z+Math.cos(camYaw)*2.5);
+ const dist=10.5,desired=new THREE.Vector3(
+   pp.x-Math.sin(camYaw)*Math.cos(camPitch)*dist,
+   1.4+Math.sin(camPitch)*dist,
+   pp.z-Math.cos(camYaw)*Math.cos(camPitch)*dist);
+ camPos.lerp(desired,1-Math.exp(-dt*5));camera.position.copy(camPos);
+ camera.lookAt(pp.x+Math.sin(camYaw)*1.6,1.45,pp.z+Math.cos(camYaw)*1.6);
+ grass.forEach((g,i)=>{g.rotation.z=Math.sin(t*2.1+i*1.7)*.09});
  // NPCs
  for(const n of npcs){let mv=false;
   if(n.state==='talk'||n.state==='sleep'){n.wait-=dt;if(n.wait<=0){n.state='walk';n.target=null}}
@@ -441,7 +507,7 @@ function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.
  if(fishState){bobber.position.y=.14+Math.sin(t*3.2)*.05;
   fishState.t-=dt;
   if(fishState.phase==='wait'&&fishState.t<=0){fishState.phase='bite';fishState.t=1.25;
-   bobber.position.y=-.12;$('act').innerHTML='❗<br>提竿';sPop();vib(80);bubble('❗ 咬钩了！快点提竿！',1200)}
+   bobber.position.y=-.12;setExpr(player,'surprised',1.1);$('act').innerHTML='❗<br>提竿';sPop();vib(80);bubble('❗ 咬钩了！快点提竿！',1200)}
   else if(fishState.phase==='bite'&&fishState.t<=0){endFishing('💨 鱼跑了…再试一次');refreshAct()}}
  // pickups
  for(let i=pickups.length-1;i>=0;i--){const s=pickups[i];
