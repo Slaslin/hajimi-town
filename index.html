@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>哈基米小镇 · 猫咪开放小世界</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#87ceeb;font-family:"PingFang SC","Microsoft YaHei",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0}
+#top{position:fixed;top:0;left:0;right:0;padding:14px 14px 0;display:flex;justify-content:space-between;align-items:flex-start;z-index:10;pointer-events:none}
+.pill{background:rgba(255,255,255,.88);border:2px solid rgba(255,255,255,.9);border-radius:999px;padding:7px 14px;font-weight:800;color:#7c4a12;font-size:16px;box-shadow:0 4px 16px rgba(90,60,0,.18);margin-right:8px;display:inline-block}
+#task{margin:10px auto 0;max-width:88vw;background:linear-gradient(90deg,rgba(255,183,71,.94),rgba(255,138,101,.94));color:#fff;font-weight:800;text-align:center;padding:9px 18px;border-radius:999px;font-size:15px;box-shadow:0 6px 20px rgba(180,90,0,.35);pointer-events:none}
+#title{position:fixed;top:64px;left:0;right:0;text-align:center;color:#fff;font-size:13px;font-weight:700;text-shadow:0 2px 8px rgba(0,90,140,.55);z-index:9;pointer-events:none}
+.iconbtn{pointer-events:auto;background:rgba(255,255,255,.9);border:none;border-radius:50%;width:46px;height:46px;font-size:21px;box-shadow:0 4px 14px rgba(90,60,0,.22);margin-left:8px}
+#joy{position:fixed;left:22px;bottom:30px;width:124px;height:124px;border-radius:50%;background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.65);z-index:10;backdrop-filter:blur(3px)}
+#stick{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 4px 14px rgba(0,0,0,.25);font-size:24px;display:flex;align-items:center;justify-content:center}
+#btns{position:fixed;right:20px;bottom:30px;z-index:10;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+#act{width:92px;height:92px;border-radius:50%;border:3px solid #fff;background:linear-gradient(160deg,#ffb347,#ff7b54);color:#fff;font-size:17px;font-weight:900;box-shadow:0 8px 24px rgba(200,90,0,.45);line-height:1.25}
+#act:active{transform:scale(.94)}
+.smallbtn{border:2px solid #fff;background:rgba(255,255,255,.92);color:#7c4a12;border-radius:999px;padding:10px 18px;font-size:15px;font-weight:800;box-shadow:0 4px 14px rgba(90,60,0,.2)}
+#bubble{position:fixed;left:50%;bottom:31%;transform:translateX(-50%) translateY(8px);background:#fff;color:#5b3a10;font-weight:800;font-size:16px;padding:11px 18px;border-radius:18px;opacity:0;transition:all .25s;z-index:11;pointer-events:none;box-shadow:0 10px 28px rgba(90,60,0,.28);max-width:84vw;text-align:center}
+#bubble.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#bubble:after{content:"";position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);border:9px solid transparent;border-top-color:#fff;border-bottom:none}
+#card{position:fixed;left:50%;top:36%;transform:translate(-50%,-50%) scale(.8);background:linear-gradient(160deg,#fffdf4,#ffe9c4);border:3px solid #ffb347;border-radius:24px;padding:20px 34px;text-align:center;opacity:0;transition:all .25s;pointer-events:none;box-shadow:0 18px 60px rgba(120,70,0,.4);min-width:230px;z-index:12}
+#card.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#card .e{font-size:60px}#card .n{font-size:25px;font-weight:900;color:#7c4a12}#card .m{font-size:15px;color:#a06a2c;margin-top:4px;font-weight:700}
+#panel{position:fixed;inset:0;background:rgba(60,40,10,.55);display:none;align-items:center;justify-content:center;z-index:13;padding:22px}
+#panel.show{display:flex}
+.sheet{background:linear-gradient(170deg,#fffdf6,#fff1d6);border-radius:26px;padding:24px;width:min(92vw,400px);max-height:82vh;overflow:auto;box-shadow:0 24px 70px rgba(0,0,0,.4)}
+.sheet h2{color:#7c4a12;text-align:center;margin-bottom:14px;font-size:23px}
+.row{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:16px;padding:12px 16px;margin-bottom:10px;font-weight:800;color:#5b3a10;box-shadow:0 2px 8px rgba(160,110,40,.12)}
+.row button{background:#ffb347;border:none;color:#fff;font-weight:900;border-radius:999px;padding:8px 16px;font-size:14px}
+.row button:disabled{background:#d8c9ae}
+.close{width:100%;margin-top:6px;background:#ff7b54;color:#fff;border:none;border-radius:999px;padding:13px;font-size:16px;font-weight:900}
+.dim{opacity:.42;filter:grayscale(.7)}
+#hint{position:fixed;bottom:168px;left:0;right:0;text-align:center;color:#fff;font-weight:800;font-size:15px;text-shadow:0 2px 10px rgba(0,80,60,.7);z-index:9;pointer-events:none}
+</style></head><body>
+<div id="c"></div>
+<div id="top"><div><span class="pill">🪙 <span id="coins">20</span></span><span class="pill">🐟 <span id="snacks">3</span></span></div>
+<div><button class="iconbtn" id="bookBtn" title="图鉴">📖</button><button class="iconbtn" id="shopBtn" title="帽子店">🎩</button></div></div>
+<div id="task">📌 任务：去找一只猫聊聊天</div>
+<div id="title">🐱 哈基米小镇 · 摇杆走路，靠近东西点互动</div>
+<div id="hint"></div><div id="bubble"></div>
+<div id="card"><div class="e" id="cardE">🐟</div><div class="n" id="cardN">小鱼</div><div class="m" id="cardM"></div></div>
+<div id="joy"><div id="stick">🐾</div></div>
+<div id="btns"><button class="smallbtn" id="hissBtn">😾 哈气</button><button class="smallbtn" id="sitBtn">🧘 坐下</button><button id="act">💬<br>互动</button></div>
+<div id="panel"><div class="sheet" id="sheet"></div></div>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+const $=id=>document.getElementById(id);
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xbfe8ff,55,120);
+const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,300);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+$('c').appendChild(renderer.domElement);
+const composer=new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene,camera));
+const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.32,.7,.86);composer.addPass(bloom);
+composer.addPass(new OutputPass());
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight)});
+// sky dome shader
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(160,32,18),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,
+vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+fragmentShader:'varying vec3 v;void main(){float h=normalize(v).y;vec3 c=mix(vec3(.98,.93,.78),vec3(.45,.78,1.),smoothstep(-.05,.55,h));c=mix(c,vec3(.25,.58,.98),smoothstep(.55,1.,h));gl_FragColor=vec4(c,1.);}'})));
+const sun=new THREE.DirectionalLight(0xfff2d8,2.6);sun.position.set(28,42,18);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-45;sun.shadow.camera.right=45;sun.shadow.camera.top=45;sun.shadow.camera.bottom=-45;sun.shadow.bias=-.0004;
+scene.add(sun);scene.add(new THREE.HemisphereLight(0xcfeaff,0x8fce6e,1.05));
+const M=(c,r=.75)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+function mesh(geo,mat,x=0,y=0,z=0,parent=scene){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+const R=(a,b)=>a+Math.random()*(b-a);
+// ground + plaza + paths
+const ground=mesh(new THREE.CircleGeometry(38,56),M(0x79c95e,.95),0,0,0);ground.rotation.x=-Math.PI/2;ground.castShadow=false;
+const plaza=mesh(new THREE.CircleGeometry(6.4,36),M(0xe8d8ae,.95),0,.02,0);plaza.rotation.x=-Math.PI/2;plaza.castShadow=false;
+function path(x,z,w,l,rot){const p=mesh(new THREE.PlaneGeometry(w,l),M(0xdfc99b,.95),x,.025,z);p.rotation.x=-Math.PI/2;p.rotation.z=rot;p.castShadow=false;
+ for(let i=-l/2+1;i<l/2;i+=1.7){const s=mesh(new THREE.CircleGeometry(R(.42,.58),9),M(0xcbb887,.95),R(-.7,.7),i,.012,p);s.castShadow=false}}
+path(0,-14,3.4,20,0);path(11,7,3.2,19,-.85);path(-11,7,3.2,19,.85);path(-13,-6,3,17,1.25);path(13,-6,3,17,-1.25);
+// fountain center
+mesh(new THREE.CylinderGeometry(2.1,2.3,.65,24),M(0xf2e3c2),0,.32,0);
+const fwater=mesh(new THREE.CylinderGeometry(1.85,1.85,.14,24),new THREE.MeshStandardMaterial({color:0x4fc3e8,roughness:.15,metalness:.1,transparent:true,opacity:.88}),0,.62,0);
+mesh(new THREE.CylinderGeometry(.22,.34,1.5,12),M(0xf2e3c2),0,1.2,0);
+const fball=mesh(new THREE.SphereGeometry(.42,18,14),M(0xffb347,.4),0,2.15,0);
+// pond
+const POND=new THREE.Vector3(17,0,15),POND_R=7.2;
+const sand=mesh(new THREE.CircleGeometry(POND_R+1.1,40),M(0xf0dcab,.95),POND.x,.03,POND.z);sand.rotation.x=-Math.PI/2;sand.castShadow=false;
+const water=mesh(new THREE.CircleGeometry(POND_R,40),new THREE.ShaderMaterial({transparent:true,
+uniforms:{t:{value:0}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+fragmentShader:'uniform float t;varying vec2 v;void main(){float w=sin(v.x*42.+t*2.)*sin(v.y*38.-t*1.6);vec3 c=mix(vec3(.16,.62,.86),vec3(.45,.88,.95),.5+.5*w);float sp=smoothstep(.92,1.,sin(v.x*90.+t*3.)*sin(v.y*80.-t*2.4));gl_FragColor=vec4(c+sp*.55,.9);}'}),
+POND.x,.09,POND.z);water.rotation.x=-Math.PI/2;water.castShadow=false;
+// houses
+const colliders=[{x:0,z:0,r:2.7}];
+function house(x,z,rot,wall,roof){
+ const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
+ mesh(new THREE.BoxGeometry(5.4,3.6,4.6),M(wall,.85),0,1.8,0,g);
+ const rf=mesh(new THREE.ConeGeometry(4.35,2.3,4),M(roof,.8),0,4.75,0,g);rf.rotation.y=Math.PI/4;rf.scale.set(1.12,1,.96);
+ mesh(new THREE.BoxGeometry(.55,1.5,.55),M(0xb08968),1.7,5.1,-.9,g); // chimney
+ mesh(new THREE.BoxGeometry(1.05,2.05,.14),M(0x8a5a33,.7),0,1.03,2.34,g); // door
+ const knob=mesh(new THREE.SphereGeometry(.09,10,8),M(0xffd166,.35),.36,1.05,2.45,g);
+ [[-1.75,2.05],[1.75,2.05],[-1.75,1.15]].forEach(([wx,wy])=>{
+   mesh(new THREE.BoxGeometry(1.05,1.05,.1),M(0xfff6d8,.5),wx,wy,2.34,g);
+   mesh(new THREE.BoxGeometry(.88,.88,.12),new THREE.MeshStandardMaterial({color:0xaee3ff,roughness:.15,emissive:0xffe9a8,emissiveIntensity:.35}),wx,wy,2.36,g);
+   mesh(new THREE.BoxGeometry(.08,.88,.14),M(0xfff6d8),wx,wy,2.38,g);mesh(new THREE.BoxGeometry(.88,.08,.14),M(0xfff6d8),wx,wy,2.38,g);
+   mesh(new THREE.BoxGeometry(1.15,.24,.34),M(0xc96f4a),wx,wy-.68,2.45,g);
+   for(let i=0;i<4;i++)mesh(new THREE.SphereGeometry(.13,8,7),M([0xff6b9d,0xffd166,0xff8fab,0xc084fc][i],.6),wx-.38+i*.25,wy-.48,2.5,g);
+ });
+ mesh(new THREE.BoxGeometry(5.7,.28,4.9),M(0xffffff,.8),0,3.68,0,g);
+ colliders.push({x,z,r:3.9});return g}
+house(-15,-17,.5,0xfff1d6,0xe85d4f);house(2,-21,0,0xdff3ff,0x4f86c6);house(17,-16,-.55,0xffe3ec,0x9b5de5);
+house(-24,-4,1.25,0xe6ffd9,0x38b26a);house(25,-3,-1.25,0xfff3c4,0xf59e0b);house(-7,-24,.18,0xffe8d6,0xef476f);
+// trees, lamps, flowers, fences, mountains, clouds
+function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);scene.add(g);
+ mesh(new THREE.CylinderGeometry(.26,.4,2.2,10),M(0x8a5a33,.9),0,1.1,0,g);
+ [[0,3.3,0,1.55],[-.95,2.7,.25,1.05],[.95,2.75,-.2,1.1],[.15,4.15,-.3,1.05]].forEach(([a,b,c,r],i)=>
+  mesh(new THREE.SphereGeometry(r,18,14),M([0x4caf50,0x66bb6a,0x43a047,0x81c784][i],.9),a,b,c,g));
+ for(let i=0;i<7;i++)mesh(new THREE.SphereGeometry(.14,8,7),M(0xff5252,.5),R(-1.3,1.3),R(2.5,4.1),R(-1.1,1.1),g);
+ colliders.push({x,z,r:.85*s})}
+[[-9,-11],[10,-12],[-20,7],[8,20],[-4,17],[24,7],[-27,-13],[27,-12],[5,-15],[-13,19]].forEach(([x,z])=>tree(x,z,R(.9,1.35)));
+function lamp(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ mesh(new THREE.CylinderGeometry(.09,.13,3.1,10),M(0x546e7a,.6),0,1.55,0,g);
+ const bulb=mesh(new THREE.SphereGeometry(.34,16,12),new THREE.MeshStandardMaterial({color:0xfff3c4,emissive:0xffca66,emissiveIntensity:1.15,roughness:.3}),0,3.35,0,g);
+ mesh(new THREE.ConeGeometry(.55,.45,12),M(0xe85d4f,.7),0,3.78,0,g);colliders.push({x,z,r:.45})}
+[[5,5],[-5,5],[5,-5],[-5,-5],[13,9],[-13,9]].forEach(([x,z])=>lamp(x,z));
+for(let i=0;i<130;i++){const a=R(0,Math.PI*2),r=R(7.5,34),x=Math.cos(a)*r,z=Math.sin(a)*r;
+ if(Math.hypot(x-POND.x,z-POND.z)<POND_R+1.6)continue;
+ mesh(new THREE.CylinderGeometry(.025,.025,.34,5),M(0x388e3c),x,.17,z).castShadow=false;
+ mesh(new THREE.SphereGeometry(.13,8,7),M([0xff6b9d,0xffd166,0xffffff,0xc084fc,0xff8a65][i%5],.6),x,.4,z).castShadow=false}
+for(let i=0;i<90;i++){const a=R(0,Math.PI*2),r=R(7,35),x=Math.cos(a)*r,z=Math.sin(a)*r;
+ if(Math.hypot(x-POND.x,z-POND.z)<POND_R+1.2)continue;
+ const g=mesh(new THREE.ConeGeometry(.16,R(.45,.8),6),M(i%2?0x5cb85c:0x74c96e,.95),x,.28,z);g.castShadow=false}
+function fenceRun(x1,z1,x2,z2){const n=Math.floor(Math.hypot(x2-x1,z2-z1)/1.15);
+ for(let i=0;i<=n;i++){const x=x1+(x2-x1)*i/n,z=z1+(z2-z1)*i/n;
+  mesh(new THREE.BoxGeometry(.16,1.05,.16),M(0xd9a066,.85),x,.52,z);
+  mesh(new THREE.ConeGeometry(.15,.24,4),M(0xc98a4b,.85),x,1.16,z)}
+ const len=Math.hypot(x2-x1,z2-z1),rail=mesh(new THREE.BoxGeometry(len,.13,.08),M(0xe3b078,.85),(x1+x2)/2,.72,(z1+z2)/2);
+ rail.rotation.y=-Math.atan2(z2-z1,x2-x1)}
+fenceRun(-22,5.5,-22,19);fenceRun(-22,19,-9.5,19);fenceRun(10.5,23.5,24,23.5);
+for(let i=0;i<9;i++){const a=i/9*Math.PI*2+.2,r=72+((i*37)%18);
+ const m=mesh(new THREE.ConeGeometry(R(17,26),R(15,26),6),M(i%2?0x7fb2d9:0x93c5a5,.95),Math.cos(a)*r,6,Math.sin(a)*r);m.castShadow=false;
+ const cap=mesh(new THREE.ConeGeometry(6.5,7,6),M(0xffffff,.9),Math.cos(a)*r,6+m.geometry.parameters.height/2-2.2,Math.sin(a)*r);cap.castShadow=false}
+const clouds=[];
+for(let i=0;i<11;i++){const g=new THREE.Group();g.position.set(R(-65,65),R(24,36),R(-65,45));scene.add(g);
+ for(let j=0;j<4;j++){const s=mesh(new THREE.SphereGeometry(R(2,3.8),16,12),new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.94}),j*2.4-3.4,R(-.4,.5),R(-.8,.8),g);s.scale.y=.58;s.castShadow=false}
+ clouds.push(g)}
+const sunBall=mesh(new THREE.SphereGeometry(4.2,20,16),new THREE.MeshBasicMaterial({color:0xffe082}),52,40,-70);sunBall.castShadow=false;
+
+// ---------- characters ----------
+function makeCat(bodyC,bellyC,stripeC,opts={}){
+ const g=new THREE.Group(),dog=opts.dog;
+ const body=mesh(new THREE.SphereGeometry(.62,24,18),M(bodyC,.85),0,.72,0,g);body.scale.set(.92,.82,1.22);
+ const belly=mesh(new THREE.SphereGeometry(.5,20,14),M(bellyC,.9),0,.6,.22,g);belly.scale.set(.78,.72,1.05);
+ const head=new THREE.Group();head.position.set(0,1.32,.68);g.add(head);
+ const skull=mesh(new THREE.SphereGeometry(.56,26,20),M(bodyC,.85),0,0,0,head);skull.scale.set(1.02,.94,.96);
+ const muzzle=mesh(new THREE.SphereGeometry(.3,18,14),M(bellyC,.9),0,-.17,.42,head);muzzle.scale.set(1.15,.72,.8);
+ mesh(new THREE.SphereGeometry(.085,10,8),M(0xff7b9c,.45),0,-.07,.68,head).scale.set(1.25,.75,.6); // nose
+ // mouth
+ const mouth=mesh(new THREE.TorusGeometry(.11,.022,8,16,Math.PI),M(0x8a4b3a,.6),0,-.2,.66,head);mouth.rotation.z=Math.PI;mouth.rotation.x=.25;
+ [-1,1].forEach(s=>{
+  const eye=mesh(new THREE.SphereGeometry(.135,16,12),new THREE.MeshStandardMaterial({color:0x2b2118,roughness:.18}),s*.24,.1,.47,head);
+  eye.scale.set(.88,1.18,.55);
+  mesh(new THREE.SphereGeometry(.045,8,7),new THREE.MeshBasicMaterial({color:0xffffff}),s*.2,.19,.56,head).castShadow=false;
+  mesh(new THREE.SphereGeometry(.022,8,7),new THREE.MeshBasicMaterial({color:0xffffff}),s*.29,.03,.57,head).castShadow=false;
+  const blush=mesh(new THREE.SphereGeometry(.11,10,8),M(0xffb3c1,.9),s*.42,-.16,.4,head);blush.scale.set(1,.55,.35);
+  if(dog){const ear=mesh(new THREE.SphereGeometry(.3,14,10),M(stripeC,.9),s*.52,.08,.02,head);ear.scale.set(.42,1.25,.72);ear.rotation.z=s*.28}
+  else{const ear=mesh(new THREE.ConeGeometry(.24,.52,4),M(bodyC,.85),s*.34,.52,-.02,head);ear.rotation.z=-s*.22;ear.rotation.y=Math.PI/4;ear.scale.z=.62;
+       const inner=mesh(new THREE.ConeGeometry(.13,.32,4),M(0xffb3c1,.8),s*.33,.5,.1,head);inner.rotation.z=-s*.22;inner.rotation.y=Math.PI/4;inner.scale.z=.4}
+  // whiskers
+  if(!dog)for(let i=0;i<3;i++){const w=mesh(new THREE.CylinderGeometry(.008,.008,.52,4),M(0xffffff,.5),s*.48,-.1+i*.07,.55,head);
+    w.rotation.z=Math.PI/2+(i-1)*.16;w.rotation.y=s*.35;w.castShadow=false}
+ });
+ // forehead stripes
+ if(!dog)[-.18,0,.18].forEach(x=>{const st=mesh(new THREE.BoxGeometry(.07,.2,.05),M(stripeC,.85),x,.43,.44,head);st.rotation.x=-.5});
+ // back stripes
+ if(!dog)for(let i=0;i<3;i++){const st=mesh(new THREE.TorusGeometry(.55,.055,8,20,Math.PI*.85),M(stripeC,.85),0,.78,.28-i*.34,g);
+   st.rotation.z=Math.PI*.08;st.rotation.y=Math.PI/2;st.scale.set(1,.9,1)}
+ const legs=[];
+ [[-.34,.42],[.34,.42],[-.34,-.46],[.34,-.46]].forEach(([x,z],i)=>{
+  const hip=new THREE.Group();hip.position.set(x,.52,z);g.add(hip);
+  const leg=mesh(new THREE.CylinderGeometry(.13,.105,.52,12),M(bodyC,.85),0,-.24,0,hip);
+  const paw=mesh(new THREE.SphereGeometry(.16,12,10),M(bellyC,.9),0,-.5,.06,hip);paw.scale.set(.95,.55,1.3);
+  legs.push(hip)});
+ // tail: chained segments
+ const tail=new THREE.Group();tail.position.set(0,.86,-.72);g.add(tail);const tailSegs=[];let parent=tail;
+ for(let i=0;i<4;i++){const seg=new THREE.Group();seg.position.set(0,i? .3:0,i?-.05:-.08);parent.add(seg);
+  const t=mesh(new THREE.CylinderGeometry(.105-i*.014,.115-i*.014,.34,10),M(i===3?bellyC:bodyC,.85),0,.15,0,seg);
+  if(i===1&&!dog)mesh(new THREE.TorusGeometry(.11,.035,8,14),M(stripeC,.85),0,.2,0,seg).rotation.x=Math.PI/2;
+  tailSegs.push(seg);parent=seg}
+ tail.rotation.x=dog?-.5:-.95;
+ // collar + bell
+ const collar=mesh(new THREE.TorusGeometry(.42,.07,10,22),M(opts.collar||0xff6b9d,.55),0,1.02,.55,g);collar.rotation.x=Math.PI/2-.35;
+ mesh(new THREE.SphereGeometry(.11,12,10),new THREE.MeshStandardMaterial({color:0xffd166,roughness:.25,metalness:.55}),0,.72,.88,g);
+ scene.add(g);
+ return {g,head,legs,tail,tailSegs,body,phase:R(0,6),heading:0,speed:0};
+}
+function animateCat(c,dt,t,moving,sitting=false){
+ c.phase+=dt*(moving?11:2.2);
+ const sw=moving?Math.sin(c.phase)*.62:0;
+ c.legs[0].rotation.x=sw;c.legs[3].rotation.x=sw;c.legs[1].rotation.x=-sw;c.legs[2].rotation.x=-sw;
+ if(sitting){c.legs[0].rotation.x=c.legs[1].rotation.x=-.25;c.legs[2].rotation.x=c.legs[3].rotation.x=1.15;
+   c.g.children.forEach(()=>{});c.body.position.y=.55;c.head.position.y=1.12}
+ else{c.body.position.y=.72+(moving?Math.abs(Math.sin(c.phase))*.07:Math.sin(t*2.2+c.phase)*.015);c.head.position.y=1.32}
+ c.head.rotation.z=moving?Math.sin(c.phase)*.045:Math.sin(t*1.4+c.phase)*.05;
+ c.head.rotation.x=sitting?-.08:0;
+ c.tailSegs.forEach((s,i)=>{s.rotation.z=Math.sin(t*2.6+c.phase-i*.7)*.28;s.rotation.x=(i? .12:.0)+Math.sin(t*1.8-i)*.05});
+ // blink
+ const blink=(t*.55+c.phase)%3.7<.09?.12:1;
+ c.head.children.forEach(ch=>{if(ch.geometry&&ch.geometry.type==='SphereGeometry'&&Math.abs(ch.position.x)>.2&&ch.position.y>.05&&ch.position.z>.4)ch.scale.y=1.18*blink});
+}
+const player=makeCat(0xf59e42,0xfff4e0,0xd97706,{collar:0x38b2ac});
+player.g.position.set(0,0,9);player.heading=Math.PI;
+let hat=null,hatKind='';
+function setHat(kind){if(hat){player.head.remove(hat);hat=null}hatKind=kind;if(!kind)return;
+ hat=new THREE.Group();hat.position.set(0,.42,0);hat.rotation.z=.1;player.head.add(hat);
+ if(kind==='straw'){mesh(new THREE.CylinderGeometry(.72,.76,.07,22),M(0xf2d492,.9),0,0,0,hat);
+   mesh(new THREE.SphereGeometry(.42,18,12,0,Math.PI*2,0,Math.PI/2),M(0xe8c878,.9),0,.02,0,hat);
+   mesh(new THREE.TorusGeometry(.43,.06,8,20),M(0xe85d4f,.7),0,.05,0,hat).rotation.x=Math.PI/2}
+ if(kind==='bow'){[-1,1].forEach(s=>{const b=mesh(new THREE.ConeGeometry(.26,.55,4),M(0xff6b9d,.6),s*.3,.16,0,hat);
+   b.rotation.z=s*Math.PI/2.3;b.scale.z=.45});mesh(new THREE.SphereGeometry(.14,12,10),M(0xe84f83,.55),0,.16,0,hat)}
+ if(kind==='crown'){mesh(new THREE.CylinderGeometry(.4,.44,.3,14,1,true),new THREE.MeshStandardMaterial({color:0xffd166,roughness:.25,metalness:.6,side:THREE.DoubleSide}),0,.16,0,hat);
+   for(let i=0;i<6;i++){const a=i/6*Math.PI*2;mesh(new THREE.ConeGeometry(.1,.28,6),new THREE.MeshStandardMaterial({color:0xffd166,roughness:.25,metalness:.6}),Math.cos(a)*.4,.42,Math.sin(a)*.4,hat)}
+   mesh(new THREE.SphereGeometry(.09,10,8),M(0xef476f,.3),0,.16,.43,hat)}
+}
+// NPCs
+const NPCDEF=[
+ {name:'橘座',body:0xf59e42,belly:0xfff4e0,stripe:0xd97706,x:-6,z:3,lines:['本喵无业，但快乐。','鱼干就是工资，懂？','刚才那只蝴蝶欠我钱。','晒太阳也是正经工作。']},
+ {name:'奶牛',body:0xffffff,belly:0xffffff,stripe:0x374151,x:7,z:-4,lines:['我黑白配，时尚绝缘体。','听说湖里有金龙鱼！','菜地胡萝卜长势喜喵。','哈气是我的打招呼方式。']},
+ {name:'灰灰',body:0x9aa5b1,belly:0xeef2f5,stripe:0x64748b,x:-11,z:-8,lines:['昨晚我数了三百只羊。','小镇的风都是鱼干味。','别踩我刚埋的宝藏。','喵生苦短，先睡为敬。']},
+ {name:'三花',body:0xfff7ed,belly:0xffffff,stripe:0xb45309,x:11,z:4,lines:['我的花色是限量款。','帽子店新款超好看！','钓鱼要耐心，干饭要速度。','你尾巴摇得不错嘛。']},
+ {name:'阿黄',dog:true,body:0xd9a05b,belly:0xfff1d6,stripe:0xa9713a,x:3,z:13,lines:['汪！我是小镇保安。','谁偷鱼我都看得见。','陪我跑两圈嘛！','猫猫们都归我罩。']},
+];
+const npcs=NPCDEF.map(d=>{const c=makeCat(d.body,d.belly,d.stripe,{dog:d.dog,collar:d.dog?0xe85d4f:0xff6b9d});
+ c.g.position.set(d.x,0,d.z);c.heading=R(0,6.28);
+ return {...d,c,target:null,wait:R(0,2),state:'walk',talkCd:0}});
+function landOK(x,z,pad=0){if(Math.hypot(x,z)>33-pad)return false;
+ if(Math.hypot(x-POND.x,z-POND.z)<POND_R+1.3+pad)return false;
+ for(const c of colliders)if(Math.hypot(x-c.x,z-c.z)<c.r+pad)return false;return true}
+function pickTarget(n){for(let i=0;i<24;i++){const a=R(0,Math.PI*2),r=R(4,29),x=Math.cos(a)*r,z=Math.sin(a)*r;
+ if(landOK(x,z,.6)){n.target=new THREE.Vector3(x,0,z);return}}n.target=null}
+// farm
+const plots=[];
+for(let i=0;i<9;i++){const x=-18+(i%3)*3.1,z=9+Math.floor(i/3)*3.1;
+ const soil=mesh(new THREE.BoxGeometry(2.5,.32,2.5),M(0x8a5a33,.95),x,.16,z);
+ mesh(new THREE.BoxGeometry(2.7,.18,2.7),M(0xd9a066,.9),x,.08,z);
+ const sprout=new THREE.Group();sprout.position.set(x,.3,z);scene.add(sprout);
+ const stem=mesh(new THREE.CylinderGeometry(.045,.06,.7,7),M(0x43a047,.8),0,.35,0,sprout);
+ [-1,1].forEach(s=>{const leaf=mesh(new THREE.SphereGeometry(.24,10,8),M(0x66bb6a,.8),s*.2,.68,0,sprout);leaf.scale.set(1.25,.45,.7);leaf.rotation.z=s*.5});
+ const crop=mesh(new THREE.SphereGeometry(.34,14,11),M(0xff8a3d,.65),0,.62,0,sprout);crop.scale.set(.85,1.15,.85);
+ mesh(new THREE.ConeGeometry(.16,.4,8),M(0x43a047,.8),0,1.05,0,sprout);
+ sprout.visible=false;plots.push({x,z,stage:0,timer:0,sprout,crop})}
+// pickups (fish snacks)
+const pickups=[];
+function spawnSnack(){for(let i=0;i<20;i++){const a=R(0,6.28),r=R(5,28),x=Math.cos(a)*r,z=Math.sin(a)*r;
+ if(!landOK(x,z,.4))continue;
+ const g=new THREE.Group();g.position.set(x,.55,z);scene.add(g);
+ const f=mesh(new THREE.SphereGeometry(.3,14,10),M(0xffb347,.5),0,0,0,g);f.scale.set(1.35,.62,.4);
+ const tail=mesh(new THREE.ConeGeometry(.24,.42,4),M(0xff8a3d,.55),-.52,0,0,g);tail.rotation.z=Math.PI/2;tail.scale.z=.35;
+ mesh(new THREE.SphereGeometry(.055,8,7),M(0x2b2118,.4),.3,.08,.12,g);
+ pickups.push({g,x,z});return}}
+for(let i=0;i<6;i++)spawnSnack();
+// butterflies
+const flies=[];
+for(let i=0;i<7;i++){const g=new THREE.Group();scene.add(g);
+ const col=[0xff6b9d,0x7dd3fc,0xfde68a,0xc084fc][i%4];const wings=[];
+ [-1,1].forEach(s=>{const w=mesh(new THREE.SphereGeometry(.17,10,8),M(col,.6),s*.15,0,0,g);w.scale.set(1.2,.16,.8);wings.push(w)});
+ flies.push({g,wings,cx:R(-20,20),cz:R(-16,16),ph:R(0,9)})}
+
+// ---------- audio ----------
+let AC=null;function ac(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
+function tone(f0,f1,dur,type='sine',vol=.16,delay=0){try{const a=ac(),o=a.createOscillator(),g=a.createGain(),t=a.currentTime+delay;
+ o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(f1,1),t+dur);
+ g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}catch(e){}}
+const sMeow=()=>{tone(620,980,.16,'sine',.14);tone(980,540,.24,'sine',.13,.14)};
+const sDing=()=>{tone(1180,1180,.14,'triangle',.14);tone(1560,1560,.22,'triangle',.12,.09)};
+const sPop=()=>tone(420,760,.1,'triangle',.14);
+const sHiss=()=>{try{const a=ac(),b=a.createBuffer(1,a.sampleRate*.32,a.sampleRate),d=b.getChannelData(0);
+ for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+ const src=a.createBufferSource();src.buffer=b;const f=a.createBiquadFilter();f.type='highpass';f.frequency.value=3200;
+ const g=a.createGain();g.gain.value=.11;src.connect(f).connect(g).connect(a.destination);src.start()}catch(e){}};
+const vib=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+// ---------- state / quests ----------
+let coins=20,snacks=3,quest=0,sitting=false;
+const FISH=[['🐟','小鲫鱼',8],['🐠','热带鱼',14],['🦐','大虾',16],['🦀','横行蟹',20],['🐡','河豚',26],['🦑','小鱿鱼',30],['🎏','锦鲤',55],['🐉','金龙鱼',120]];
+const caught={};let talked=0,farmed=0;
+const QUESTS=['📌 任务：去找一只猫聊聊天（靠近点互动）','📌 任务：去东南边湖边钓鱼（靠近湖点互动）',
+ '📌 任务：去西南菜地种菜收获（播种→浇水→收获）','📌 任务：攒金币买一顶帽子（右上 🎩）',
+ '🎉 任务完成！自由逛小镇，钓鱼种菜买帽子'];
+function setTask(){$('task').textContent=QUESTS[Math.min(quest,4)]}
+function upd(){$('coins').textContent=coins;$('snacks').textContent=snacks;setTask()}
+let bubbleT=null;
+function bubble(txt,ms=2600){const b=$('bubble');b.textContent=txt;b.classList.add('show');
+ clearTimeout(bubbleT);bubbleT=setTimeout(()=>b.classList.remove('show'),ms)}
+let cardT=null;
+function card(e,n,m){$('cardE').textContent=e;$('cardN').textContent=n;$('cardM').textContent=m;
+ $('card').classList.add('show');clearTimeout(cardT);cardT=setTimeout(()=>$('card').classList.remove('show'),2400)}
+function advance(q){if(quest===q){quest++;upd();sDing();bubble('✅ 任务完成！'+QUESTS[quest],3200)}}
+// ---------- joystick ----------
+const joy={x:0,y:0,id:null};const joyEl=$('joy'),stick=$('stick');
+function joyMove(e){const r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy),max=42;
+ if(d>max){dx*=max/d;dy*=max/d}joy.x=dx/max;joy.y=dy/max;
+ stick.style.left=(37+dx)+'px';stick.style.top=(37+dy)+'px'}
+joyEl.addEventListener('pointerdown',e=>{joy.id=e.pointerId;joyEl.setPointerCapture(e.pointerId);joyMove(e);sitting=false});
+joyEl.addEventListener('pointermove',e=>{if(e.pointerId===joy.id)joyMove(e)});
+const joyEnd=e=>{if(e.pointerId!==joy.id)return;joy.id=null;joy.x=joy.y=0;stick.style.left='37px';stick.style.top='37px'};
+joyEl.addEventListener('pointerup',joyEnd);joyEl.addEventListener('pointercancel',joyEnd);
+// keyboard fallback
+const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+// ---------- fishing ----------
+let fishState=null; // {phase:'wait'|'bite',t}
+const bobber=mesh(new THREE.SphereGeometry(.17,14,10),M(0xef4444,.4),0,-5,0);
+mesh(new THREE.SphereGeometry(.17,14,10,0,Math.PI*2,Math.PI/2,Math.PI/2),M(0xffffff,.4),0,0,0,bobber);
+const rod=new THREE.Group();rod.visible=false;scene.add(rod);
+const rodMesh=mesh(new THREE.CylinderGeometry(.025,.045,3.4,8),M(0x8a5a33,.6),0,1.7,0,rod);
+function startFishing(){const p=player.g.position,dir=new THREE.Vector3(POND.x-p.x,0,POND.z-p.z).normalize();
+ player.heading=Math.atan2(dir.x,dir.z);
+ const bx=p.x+dir.x*4.6,bz=p.z+dir.z*4.6;
+ bobber.position.set(bx,.14,bz);
+ rod.position.set(p.x,.75,p.z);rod.rotation.set(.85,player.heading,0);rod.visible=true;
+ fishState={phase:'wait',t:R(1.6,3.6)};sPop();tone(300,120,.25,'sine',.08);
+ $('act').innerHTML='🎣<br>等鱼…';bubble('🎣 抛竿！浮漂沉了立刻点「提竿」',2400)}
+function endFishing(msg){fishState=null;bobber.position.y=-5;rod.visible=false;$('act').innerHTML='💬<br>互动';if(msg)bubble(msg)}
+function catchFish(){const roll=Math.random();let idx=roll<.34?0:roll<.55?1:roll<.68?2:roll<.79?3:roll<.87?4:roll<.93?5:roll<.985?6:7;
+ const [e,n,v]=FISH[idx];caught[n]=(caught[n]||0)+1;coins+=v;snacks+=idx>=6?2:1;upd();
+ card(e,n,`卖出 +${v}🪙 · 图鉴 ${Object.keys(caught).length}/8`);sMeow();setTimeout(sDing,180);vib([40,40,70]);
+ endFishing(idx>=6?'🌟 稀有鱼！全镇猫都羡慕了':'🐱 上鱼啦！');
+ if(quest===1)advance(1)}
+// ---------- interaction ----------
+function nearest(){const p=player.g.position;let best=null,bd=3.4;
+ for(const n of npcs){const d=p.distanceTo(n.c.g.position);if(d<bd){bd=d;best={type:'npc',n,d}}}
+ for(const pl of plots){const d=Math.hypot(p.x-pl.x,p.z-pl.z);if(d<2.6&&d<bd){bd=d;best={type:'plot',pl,d}}}
+ const pd=Math.hypot(p.x-POND.x,p.z-POND.z);
+ if(pd<POND_R+3.2&&pd>POND_R-.5)return{type:'pond',d:pd};
+ return best}
+function refreshAct(){if(fishState)return;const n=nearest();
+ $('act').innerHTML=!n?'💬<br>互动':n.type==='pond'?'🎣<br>钓鱼':n.type==='plot'?
+  (n.pl.stage===0?'🌱<br>播种':n.pl.stage===1?'💧<br>浇水':n.pl.stage===2?'⏳<br>生长中':'🥕<br>收获'):
+  `💬<br>${n.n.name}`;
+ $('hint').textContent=!n?'':n.type==='pond'?'湖边可以钓鱼':n.type==='plot'?'菜地':'靠近 '+n.n.name+' 可以聊天'}
+$('act').addEventListener('click',()=>{ac();
+ if(fishState){if(fishState.phase==='bite')catchFish();else bubble('🤫 还没咬钩，再等等…',1300);return}
+ const n=nearest();
+ if(!n){sMeow();bubble('🐱 喵～去湖边钓鱼、菜地种菜，或找猫聊天吧');return}
+ if(n.type==='pond'){startFishing();return}
+ if(n.type==='plot'){const pl=n.pl;
+  if(pl.stage===0){pl.stage=1;pl.sprout.visible=true;pl.sprout.scale.setScalar(.35);pl.crop.visible=false;sPop();bubble('🌱 播种啦，再点一次浇水')}
+  else if(pl.stage===1){pl.stage=2;pl.timer=7;sPop();tone(700,350,.3,'sine',.09);bubble('💧 浇好水，7秒后成熟')}
+  else if(pl.stage===2){bubble(`⏳ 还在长，约 ${Math.ceil(pl.timer)} 秒`)}
+  else{pl.stage=0;pl.sprout.visible=false;coins+=18;farmed++;upd();card('🥕','胡萝卜收获','卖出 +18🪙');sDing();vib(50);
+   if(quest===2)advance(2)}
+  refreshAct();return}
+ const npc=n.n;npc.c.heading=Math.atan2(player.g.position.x-npc.c.g.position.x,player.g.position.z-npc.c.g.position.z);
+ npc.state='talk';npc.wait=2.6;sMeow();vib(30);
+ bubble(`${npc.dog?'🐶':'🐱'} ${npc.name}：「${npc.lines[Math.floor(Math.random()*npc.lines.length)]}」`,3000);
+ if(Math.random()<.45){snacks++;upd();setTimeout(()=>bubble('🎁 '+npc.name+' 送你 1 条小鱼干！',2000),3050)}
+ talked++;if(quest===0)advance(0)});
+$('hissBtn').addEventListener('click',()=>{ac();sHiss();vib(60);sitting=false;
+ player.head.rotation.x=-.18;setTimeout(()=>player.head.rotation.x=0,450);
+ bubble('😾 哈——！（气势拉满）',1600);
+ npcs.forEach(n=>{if(n.c.g.position.distanceTo(player.g.position)<5){n.state='flee';n.wait=1.4;
+   n.heading=Math.atan2(n.c.g.position.x-player.g.position.x,n.c.g.position.z-player.g.position.z)}})});
+$('sitBtn').addEventListener('click',()=>{sitting=!sitting;sMeow();bubble(sitting?'🧘 坐下晒太阳…':'🐾 出发！',1500)});
+// ---------- panels ----------
+function openPanel(html){$('sheet').innerHTML=html;$('panel').classList.add('show')}
+function closePanel(){$('panel').classList.remove('show')}
+$('panel').addEventListener('click',e=>{if(e.target.id==='panel')closePanel()});
+$('bookBtn').addEventListener('click',()=>{const rows=FISH.map(([e,n,v])=>
+ `<div class="row ${caught[n]?'':'dim'}"><span>${e} ${n}</span><span>${caught[n]?'×'+caught[n]:'未钓到'} · ${v}🪙</span></div>`).join('');
+ openPanel(`<h2>📖 鱼类图鉴 ${Object.keys(caught).length}/8</h2>${rows}
+ <div class="row"><span>💬 聊天次数</span><span>${talked}</span></div>
+ <div class="row"><span>🥕 收获次数</span><span>${farmed}</span></div>
+ <button class="close" onclick="document.getElementById('panel').classList.remove('show')">关闭</button>`)});
+const HATS=[['straw','👒 草帽',30],['bow','🎀 蝴蝶结',50],['crown','👑 小皇冠',100]];
+const owned=new Set();
+function shop(){const rows=HATS.map(([k,n,v])=>`<div class="row"><span>${n}</span>
+ <button data-hat="${k}" ${!owned.has(k)&&coins<v?'disabled':''}>${hatKind===k?'戴着呢':owned.has(k)?'戴上':v+'🪙 买'}</button></div>`).join('');
+ openPanel(`<h2>🎩 帽子店（🪙 ${coins}）</h2>${rows}
+ <div class="row"><span>🚫 不戴帽子</span><button data-hat="">摘下</button></div>
+ <button class="close" onclick="document.getElementById('panel').classList.remove('show')">关闭</button>`);
+ document.querySelectorAll('[data-hat]').forEach(b=>b.onclick=()=>{const k=b.dataset.hat;
+  if(k&&!owned.has(k)){const v=HATS.find(h=>h[0]===k)[2];if(coins<v)return;coins-=v;owned.add(k);
+    if(quest===3)advance(3)}
+  setHat(k);upd();sDing();vib(40);shop();
+  bubble(k?'✨ 新帽子！全镇最靓的猫':'🐱 摘下啦',1800)})}
+$('shopBtn').addEventListener('click',shop);
+// ---------- movement / collision ----------
+function collide(p){const d=Math.hypot(p.x,p.z);if(d>33){p.x*=33/d;p.z*=33/d}
+ const pd=Math.hypot(p.x-POND.x,p.z-POND.z);
+ if(pd<POND_R+.55){const s=(POND_R+.55)/Math.max(pd,.01);p.x=POND.x+(p.x-POND.x)*s;p.z=POND.z+(p.z-POND.z)*s}
+ for(const c of colliders){const dx=p.x-c.x,dz=p.z-c.z,dd=Math.hypot(dx,dz),min=c.r+.55;
+  if(dd<min&&dd>.01){p.x=c.x+dx/dd*min;p.z=c.z+dz/dd*min}}}
+const camPos=new THREE.Vector3(0,7,20);let camYaw=Math.PI;
+const clock=new THREE.Clock();let elapsed=0,actTimer=0;
+function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.05);elapsed+=dt;const t=elapsed;
+ water.material.uniforms.t.value=t;fball.position.y=2.15+Math.sin(t*2)*.08;
+ clouds.forEach((c,i)=>{c.position.x+=dt*(.35+i*.05);if(c.position.x>80)c.position.x=-80});
+ // player move (camera-relative)
+ let ix=joy.x,iy=joy.y;
+ if(keys['a']||keys['arrowleft'])ix-=1;if(keys['d']||keys['arrowright'])ix+=1;
+ if(keys['w']||keys['arrowup'])iy-=1;if(keys['s']||keys['arrowdown'])iy+=1;
+ const mag=Math.hypot(ix,iy);let moving=false;
+ if(mag>.14&&!fishState){sitting=false;moving=true;
+  const targetYaw=Math.atan2(ix,-iy)+camYaw+Math.PI;
+  let diff=((targetYaw-player.heading+Math.PI*3)%(Math.PI*2))-Math.PI;
+  player.heading+=diff*Math.min(1,dt*10);
+  const sp=6.2*Math.min(1,mag);
+  player.g.position.x+=Math.sin(player.heading)*sp*dt;
+  player.g.position.z+=Math.cos(player.heading)*sp*dt;
+  collide(player.g.position)}
+ player.g.rotation.y=player.heading;
+ animateCat(player,dt,t,moving,sitting);
+ // camera follow
+ if(moving){let diff=((player.heading-camYaw+Math.PI*3)%(Math.PI*2))-Math.PI;camYaw+=diff*Math.min(1,dt*2.2)}
+ const pp=player.g.position;
+ const desired=new THREE.Vector3(pp.x-Math.sin(camYaw)*10.5,6.4,pp.z-Math.cos(camYaw)*10.5);
+ camPos.lerp(desired,Math.min(1,dt*4));camera.position.copy(camPos);
+ camera.lookAt(pp.x+Math.sin(camYaw)*2.5,1.5,pp.z+Math.cos(camYaw)*2.5);
+ // NPCs
+ for(const n of npcs){let mv=false;
+  if(n.state==='talk'||n.state==='sleep'){n.wait-=dt;if(n.wait<=0){n.state='walk';n.target=null}}
+  else if(n.state==='flee'){n.wait-=dt;mv=true;
+    n.c.g.position.x+=Math.sin(n.heading)*5*dt;n.c.g.position.z+=Math.cos(n.heading)*5*dt;collide(n.c.g.position);
+    if(n.wait<=0){n.state='walk';n.target=null}}
+  else{if(!n.target){if(Math.random()<.22){n.state='sleep';n.wait=R(2.5,5)}else pickTarget(n)}
+   if(n.target){const dx=n.target.x-n.c.g.position.x,dz=n.target.z-n.c.g.position.z,d=Math.hypot(dx,dz);
+    if(d<.6)n.target=null;else{n.heading=Math.atan2(dx,dz);mv=true;
+     n.c.g.position.x+=Math.sin(n.heading)*2.1*dt;n.c.g.position.z+=Math.cos(n.heading)*2.1*dt;collide(n.c.g.position)}}}
+  n.c.g.rotation.y=n.heading;
+  animateCat(n.c,dt,t,mv,n.state==='sleep');
+  if(n.state==='sleep')n.c.head.rotation.z=.35}
+ // farm growth
+ for(const pl of plots){if(pl.stage===2){pl.timer-=dt;const k=1-pl.timer/7;
+   pl.sprout.scale.setScalar(.35+k*.75);pl.crop.visible=k>.55;
+   if(pl.timer<=0){pl.stage=3;pl.sprout.scale.setScalar(1.15);pl.crop.visible=true;sDing();
+    bubble('🥕 菜熟啦！去菜地收获',2200);refreshAct()}}}
+ // fishing timer
+ if(fishState){bobber.position.y=.14+Math.sin(t*3.2)*.05;
+  fishState.t-=dt;
+  if(fishState.phase==='wait'&&fishState.t<=0){fishState.phase='bite';fishState.t=1.25;
+   bobber.position.y=-.12;$('act').innerHTML='❗<br>提竿';sPop();vib(80);bubble('❗ 咬钩了！快点提竿！',1200)}
+  else if(fishState.phase==='bite'&&fishState.t<=0){endFishing('💨 鱼跑了…再试一次');refreshAct()}}
+ // pickups
+ for(let i=pickups.length-1;i>=0;i--){const s=pickups[i];
+  s.g.rotation.y+=dt*2.4;s.g.position.y=.55+Math.sin(t*3+i)*.13;
+  if(Math.hypot(pp.x-s.x,pp.z-s.z)<1.25){scene.remove(s.g);pickups.splice(i,1);
+   snacks++;coins+=2;upd();sPop();vib(35);bubble('🐟 捡到小鱼干 +1，🪙+2',1600);spawnSnack()}}
+ flies.forEach((f,i)=>{f.g.position.set(f.cx+Math.sin(t*.5+f.ph)*4,1.5+Math.sin(t*2.2+f.ph)*.45,f.cz+Math.cos(t*.42+f.ph)*4);
+  f.g.rotation.y=t*.5+f.ph;f.wings[0].rotation.z=Math.sin(t*18+f.ph)*.75;f.wings[1].rotation.z=-Math.sin(t*18+f.ph)*.75});
+ actTimer-=dt;if(actTimer<=0){actTimer=.25;refreshAct()}
+ composer.render()}
+upd();tick();
+setTimeout(()=>bubble('🐱 欢迎来到哈基米小镇！摇杆走路，去找猫聊天吧',3400),500);
+</script>
+</body></html>
