@@ -17,6 +17,9 @@ html,body{height:100%;overflow:hidden;background:#87ceeb;font-family:"PingFang S
 #act{width:92px;height:92px;border-radius:50%;border:3px solid #fff;background:linear-gradient(160deg,#ffb347,#ff7b54);color:#fff;font-size:17px;font-weight:900;box-shadow:0 8px 24px rgba(200,90,0,.45);line-height:1.25}
 #act:active{transform:scale(.94)}
 .smallbtn{border:2px solid #fff;background:rgba(255,255,255,.92);color:#7c4a12;border-radius:999px;padding:10px 18px;font-size:15px;font-weight:800;box-shadow:0 4px 14px rgba(90,60,0,.2)}
+.smallbtn:disabled{opacity:.55;filter:grayscale(.5)}
+#laowuBtn{width:68px;height:68px;border-radius:50%;padding:0;background:linear-gradient(160deg,#374151,#111827);color:#fff;border:3px solid #fff;font-size:16px;line-height:1.15;box-shadow:0 8px 22px rgba(0,0,0,.4)}
+#laowuBtn:active{transform:scale(.93)}
 #bubble{position:fixed;left:56%;top:15%;transform:translateX(-8%) translateY(8px);background:rgba(255,255,255,.92);color:#5b3a10;font-weight:800;font-size:16px;padding:11px 18px;border-radius:18px;opacity:0;transition:all .25s;z-index:11;pointer-events:none;box-shadow:0 10px 28px rgba(90,60,0,.28);max-width:84vw;text-align:center}
 #bubble.show{opacity:1;transform:translateX(-8%) translateY(0)}
 #bubble:after{content:"";position:absolute;left:16%;bottom:-8px;transform:rotate(18deg);border:9px solid transparent;border-top-color:rgba(255,255,255,.92);border-bottom:none}
@@ -44,7 +47,7 @@ html,body{height:100%;overflow:hidden;background:#87ceeb;font-family:"PingFang S
 <div id="hint"></div><div id="bubble"></div><div id="morale"></div>
 <div id="card"><div class="e" id="cardE">🐟</div><div class="n" id="cardN">小鱼</div><div class="m" id="cardM"></div></div>
 <div id="joy"><div id="stick">🐾</div></div>
-<div id="btns"><button class="smallbtn" id="hissBtn">😾 哈气</button><button class="smallbtn" id="sitBtn">🧘 坐下</button><button id="act">💬<br>互动</button></div>
+<div id="btns"><button class="smallbtn" id="hissBtn">😾 哈气</button><button class="smallbtn" id="laowuBtn" title="喊老吴开打">🐱<br>老吴</button><button class="smallbtn" id="sitBtn">🧘 坐下</button><button id="act">💬<br>互动</button></div>
 <div id="panel"><div class="sheet" id="sheet"></div></div>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
@@ -462,24 +465,42 @@ function shop(){const rows=HATS.map(([k,n,v])=>`<div class="row"><span>${n}</spa
 $('shopBtn').addEventListener('click',shop);
 // ---------- 老吴对战 ----------
 let battle=null,battleTimer=R(40,70);
-function startBattle(a,b){if(battle||a.state==='battle'||b.state==='battle')return;
+const playerFighter={name:'你',c:player,state:'walk',target:null,wait:0,heading:player.heading,isPlayer:true};
+let summoning=null,laowuCdUntil=0;
+function syncLaowuBtn(){const b=$('laowuBtn');if(!b)return;const cd=Math.ceil((laowuCdUntil-Date.now())/1000);
+ if(battle){b.disabled=true;b.innerHTML='⚔️<br>对战中'}
+ else if(summoning){b.disabled=true;b.innerHTML='🏃<br>赶来中'}
+ else if(cd>0){b.disabled=true;b.innerHTML='⏳<br>'+cd+'秒'}
+ else{b.disabled=false;b.innerHTML='🐱<br>老吴'}}
+setInterval(syncLaowuBtn,250);
+function startBattle(a,b){if(battle||a.state==='battle'||b.state==='battle')return false;
+ sitting=false;if(a.isPlayer)a.heading=player.heading;if(b.isPlayer)b.heading=player.heading;
  const mid=a.c.g.position.clone().add(b.c.g.position).multiplyScalar(.5);
  battle={a,b,t:0,phase:0,ma:100,mb:100,mid,said:0};
  a.state=b.state='battle';a.target=b.target=null;
  bubble('⚔️ '+a.name+' 和 '+b.name+' 对上了！去围观！',2800);sBattle();vib(50);
  const m=$('morale');m.style.display='flex';
- m.innerHTML='<span>🐱 '+a.name+'</span><div class="bar"><div class="fill" id="maF" style="width:100%"></div></div><span>士气</span><div class="bar"><div class="fill" id="mbF" style="width:100%"></div></div><span>'+b.name+' 🐱</span>'}
+ syncLaowuBtn();
+ m.innerHTML='<span>🐱 '+a.name+'</span><div class="bar"><div class="fill" id="maF" style="width:100%"></div></div><span>士气</span><div class="bar"><div class="fill" id="mbF" style="width:100%"></div></div><span>'+b.name+' 🐱</span>';return true}
 function endBattle(){const {a,b,ma,mb}=battle;const loser=ma<mb?a:b,winner=ma<mb?b:a;
+ const playerInvolved=!!(a.isPlayer||b.isPlayer);
  $('morale').style.display='none';battle=null;
  setExpr(winner.c,'happy',2);winner.state='walk';winner.target=null;
- loser.state='flee';loser.wait=2.2;setExpr(loser.c,'scared',2);
+ loser.state=loser.isPlayer?'walk':'flee';loser.wait=2.2;setExpr(loser.c,'scared',2);
  loser.heading=Math.atan2(loser.c.g.position.x-winner.c.g.position.x,loser.c.g.position.z-winner.c.g.position.z);
+ if(loser.isPlayer){player.heading=loser.heading;
+   setTimeout(()=>{player.g.position.x+=Math.sin(loser.heading)*3.6;player.g.position.z+=Math.cos(loser.heading)*3.6;collide(player.g.position)},650)}
  const dog=npcs.find(n=>n.dog);
  if(dog){dog.state='flee';dog.wait=2.0;dog.heading=loser.heading;
    dog.c.g.position.set(loser.c.g.position.x-Math.sin(loser.heading)*1.1,0,loser.c.g.position.z-Math.cos(loser.heading)*1.1)}
- bubble('🏆 '+winner.name+' 赢了！'+loser.name+' 被保安阿黄叼走了～',3200);playSnd('laowu',.7);coins+=5;upd()}
+ const reward=winner.isPlayer?10:(loser.isPlayer?2:5);
+ bubble(winner.isPlayer?'🏆 你赢了！'+loser.name+' 被保安阿黄叼走了～ +10🪙':
+   loser.isPlayer?'😿 你输了，被保安阿黄叼走了～ 安慰奖 +2🪙':
+   '🏆 '+winner.name+' 赢了！'+loser.name+' 被保安阿黄叼走了～ 围观 +5🪙',3200);
+ playSnd('laowu',.7);coins+=reward;upd();
+ if(playerInvolved)laowuCdUntil=Date.now()+6000;syncLaowuBtn()}
 function updBattle(dt,t){if(!battle)return;const {a,b}=battle;battle.t+=dt;const bt=battle.t;
- const face=(n,o)=>{n.heading=Math.atan2(o.c.g.position.x-n.c.g.position.x,o.c.g.position.z-n.c.g.position.z);n.c.g.rotation.y=n.heading};
+ const face=(n,o)=>{n.heading=Math.atan2(o.c.g.position.x-n.c.g.position.x,o.c.g.position.z-n.c.g.position.z);n.c.g.rotation.y=n.heading;if(n.isPlayer)player.heading=n.heading};
  face(a,b);face(b,a);
  const lines=['老吴——！','内个内个内个！','嚼嚼嚼……','哈——！','你先怂！'];
  if(bt>1&&battle.said<Math.floor(bt/1.6)){battle.said++;const who=battle.said%2?a:b;
@@ -502,6 +523,27 @@ function updBattle(dt,t){if(!battle)return;const {a,b}=battle;battle.t+=dt;const
      if(d>1.1){n.c.g.position.x+=dx/d*4.5*dt;n.c.g.position.z+=dz/d*4.5*dt}
      n.c.g.position.y=Math.abs(Math.sin(bt*7+i*2))*.5;animateCat(n.c,dt,t,true,false);setExpr(n.c,'hiss',.3)});
  }else{a.c.g.position.y=b.c.g.position.y=0;endBattle()}}
+// ---------- 老吴按钮：播原声 + 主角 vs 最近的猫 ----------
+$('laowuBtn').addEventListener('click',()=>{ac();
+ if(battle||summoning||Date.now()<laowuCdUntil)return;
+ if(fishState){bubble('🎣 先收竿，再喊老吴！',1600);return}
+ playSnd('laowu',.95);vib(60);sitting=false;setExpr(player,'hiss',.85);angerSprite();
+ playerFighter.heading=player.heading;playerFighter.state='walk';
+ const pp=player.g.position;
+ const cats=npcs.filter(n=>!n.dog&&n.state!=='battle')
+   .sort((x,y)=>x.c.g.position.distanceTo(pp)-y.c.g.position.distanceTo(pp));
+ const lw=npcs.find(n=>n.name==='老吴');
+ const lwDist=lw?lw.c.g.position.distanceTo(pp):999;
+ const near=cats[0],nearDist=near?near.c.g.position.distanceTo(pp):999;
+ let target=null;
+ if(lw&&lwDist<=12)target=lw;              // 优先老吴本猫
+ else if(near&&nearDist<=9)target=near;    // 老吴太远就打最近的猫
+ if(target){bubble('🐱 老吴——！'+target.name+'，来对战！',2200);
+   if(startBattle(playerFighter,target))return}
+ // 附近没有猫：喊老吴跑过来再开打
+ if(!lw){bubble('🐱 老吴不在镇上…',1800);return}
+ bubble('📣 附近没有猫，喊老吴过来！',2400);
+ summoning={npc:lw,t:0};lw.state='summon';lw.target=null;syncLaowuBtn()});
 // ---------- movement / collision ----------
 function collide(p){const d=Math.hypot(p.x,p.z);if(d>33){p.x*=33/d;p.z*=33/d}
  const pd=Math.hypot(p.x-POND.x,p.z-POND.z);
@@ -518,7 +560,8 @@ function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.
  if(keys['a']||keys['arrowleft'])ix-=1;if(keys['d']||keys['arrowright'])ix+=1;
  if(keys['w']||keys['arrowup'])iy-=1;if(keys['s']||keys['arrowdown'])iy+=1;
  const mag=Math.hypot(ix,iy);let moving=false;
- if(mag>.14&&!fishState){sitting=false;moving=true;
+ const inPlayerBattle=!!(battle&&(battle.a.isPlayer||battle.b.isPlayer));
+ if(mag>.14&&!fishState&&!inPlayerBattle){sitting=false;moving=true;
   const fx=Math.sin(camYaw),fz=Math.cos(camYaw),rx=-Math.cos(camYaw),rz=Math.sin(camYaw);
   const mx=fx*(-iy)+rx*ix,mz=fz*(-iy)+rz*ix;
   const targetYaw=Math.atan2(mx,mz);
@@ -545,7 +588,15 @@ function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.
    if(!battle&&lw){const cats=npcs.filter(n=>n!==lw&&!n.dog);startBattle(lw,cats[Math.floor(Math.random()*cats.length)])}}
  // NPCs
  for(const n of npcs){if(n.state==='battle')continue;let mv=false;
-  if(n.state==='talk'||n.state==='sleep'){n.wait-=dt;if(n.wait<=0){n.state='walk';n.target=null}}
+  if(n.state==='summon'){mv=true;const dx=pp.x-n.c.g.position.x,dz=pp.z-n.c.g.position.z,d=Math.hypot(dx,dz);
+    n.heading=Math.atan2(dx,dz);
+    if(summoning&&summoning.npc===n)summoning.t+=dt;
+    if(d>3.4){const sp=5.4;n.c.g.position.x+=dx/d*sp*dt;n.c.g.position.z+=dz/d*sp*dt;collide(n.c.g.position)}
+    if(d<=3.4||(summoning&&summoning.t>11)){
+      if(d>3.4){n.c.g.position.set(pp.x+Math.sin(player.heading+2.4)*3,0,pp.z+Math.cos(player.heading+2.4)*3);collide(n.c.g.position)}
+      summoning=null;n.state='walk';bubble('🐱 老吴到场！开打！',1800);
+      playerFighter.heading=player.heading;startBattle(playerFighter,n)}}
+  else if(n.state==='talk'||n.state==='sleep'){n.wait-=dt;if(n.wait<=0){n.state='walk';n.target=null}}
   else if(n.state==='flee'){n.wait-=dt;mv=true;
     n.c.g.position.x+=Math.sin(n.heading)*5*dt;n.c.g.position.z+=Math.cos(n.heading)*5*dt;collide(n.c.g.position);
     if(n.wait<=0){n.state='walk';n.target=null}}
